@@ -83,6 +83,20 @@ app.use('/api/ai', requireAuth, aiRouter);
 
 const dist = path.resolve(process.cwd(), 'dist');
 app.use(express.static(dist, { index: false, maxAge: '1h' }));
+
+/*
+ * Domain-Verifikation fuer die Android-App (TWA).
+ *
+ * Chrome fragt /.well-known/assetlinks.json ab. Die Datei liegt in dist/, aber
+ * der SPA-Fallback darunter ueberschreibt sie mit index.html — die App zeigt
+ * dann die Adressleiste statt eigener Fenster. Route deshalb davor.
+ */
+app.get('/.well-known/assetlinks.json', (_req, res) => {
+  res.type('application/json');
+  res.setHeader('Cache-Control', 'no-cache, must-revalidate');
+  res.sendFile(path.join(dist, '.well-known', 'assetlinks.json'));
+});
+
 app.get('*', (req, res, next) => {
   if (req.path.startsWith('/api/')) {
     next();
