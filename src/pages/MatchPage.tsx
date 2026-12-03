@@ -287,6 +287,25 @@ export function MatchPage({ matchId, onNavigate }: Props) {
         </div>
       )}
 
+      {/*
+        Live-Region für Screenreader.
+        Wer nicht auf den Bildschirm sieht, bekam nach einem Wurf gar nichts
+        mit — die Zahlen ändern sich stumm. Hier steht nach jeder Runde bzw.
+        jedem Leg der neue Stand; `polite` liest ihn vor, sobald der Nutzer
+        kurz innehält, statt ihn mitten in der Eingabe zu unterbrechen.
+      */}
+      <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {state.finished
+          ? `Match beendet. ${state.players.find((p) => p.matchPlayerId === state.match.winnerPlayerId)?.name ?? ''} gewinnt.`
+          : lastCompletedVisit
+            ? `${playerById(lastCompletedVisit.matchPlayerId)?.name ?? 'Spieler'}: ${
+                lastCompletedVisit.bust ? 'Bust' : `${lastCompletedVisit.score} Punkte`
+              }. ${state.players
+                .map((p) => `${p.name} hat noch ${p.remaining}`)
+                .join(', ')}.`
+            : ''}
+      </p>
+
       {lastCompletedVisit && !state.finished && (
         <div className="card flex items-center justify-between gap-3 p-4">
           <div>

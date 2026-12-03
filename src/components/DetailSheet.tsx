@@ -46,6 +46,23 @@ export function DetailSheet({ def, onClose }: { def: DetailDef; onClose: () => v
     };
   }, [def]);
 
+  /*
+   * Escape schließt das Blatt — wie bei jedem Dialog erwartet.
+   *
+   * Vorher gab es nur den Klick daneben oder das X, beides mit der Maus. Wer
+   * die Tastatur benutzt, saß im Blatt fest.
+   */
+  useEffect(() => {
+    const beiTaste = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+      }
+    };
+    document.addEventListener('keydown', beiTaste);
+    return () => document.removeEventListener('keydown', beiTaste);
+  }, [onClose]);
+
   const statistik = useMemo(() => {
     if (!punkte || punkte.length === 0) return null;
     const werte = punkte.map((p) => p.wert);
