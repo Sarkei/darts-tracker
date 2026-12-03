@@ -11,7 +11,6 @@ import { tournamentsRouter } from './tournaments.js';
 import { aiRouter } from './ai.js';
 import { eventsRouter } from './events.js';
 import { devicesRouter } from './devices.js';
-import { pushoverRouter } from './pushover-route.js';
 import { pushRouter, sendePushAnNutzer } from './push-route.js';
 import { benachrichtigungsRouter, benachrichtige } from './benachrichtigungen.js';
 
@@ -41,20 +40,8 @@ app.get('/api/health', async (_req, res) => {
 });
 
 /*
- * Pushover: Zugang hinterlegen, testen, trennen.
- */
-app.use(
-  '/api/integrations/pushover',
-  requireAuth,
-  pushoverRouter(pool as never, (req) => (req as { userId?: number }).userId ?? null, {
-    titel: 'Darts-Tracker',
-    text: 'Wenn du das siehst, funktionieren deine Benachrichtigungen.',
-  }),
-);
-
-/*
  * Web Push: Gerät anmelden, abmelden, testen.
- * Läuft parallel zu Pushover.
+ * Einziger Benachrichtigungsweg — kein Drittanbieter dazwischen.
  */
 app.use(
   '/api/push',
