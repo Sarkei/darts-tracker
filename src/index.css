@@ -562,59 +562,606 @@ body {
 /* ------------------------------------------------------------ Login / Auth */
 
 /*
- * Login-Seiten waren vertikal zentriert auf voller Fensterhöhe
- * (`min-h-screen items-center justify-center`). Klappt auf dem Handy die
- * Tastatur auf, schrumpft der sichtbare Bereich — der Inhalt bleibt zentriert
- * und rutscht oben und unten aus dem Bild. Die Eingabefelder sind dann weg.
+ * Die Anmeldung ist die erste Seite, die ein neuer Nutzer sieht — sie muss
+ * verkaufen, nicht nur durchlassen.
  *
- * Lösung: Container oben ausrichten und nur bei genug Platz zentrieren.
- * `100dvh` statt `100vh`, weil die Browserleiste auf dem Handy sonst mitzählt.
+ * Aufbau: ab 1024 px links ein dunkles Marken-Panel mit Nutzen und einer
+ * Zahlenvorschau, rechts das Formular in einer eigenen Karte. Darunter wird
+ * das Panel zum kompakten Kopf (Logo, Name, ein Satz), die Karte rutscht nach.
+ *
+ * Höhe: `100dvh` statt `100vh`, weil die Browserleiste auf dem Handy sonst
+ * mitzählt. Bei offener Tastatur (max-height 500px) wird oben ausgerichtet,
+ * damit die Felder nicht aus dem Bild rutschen.
  */
 .auth-seite {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
+  align-items: stretch;
+  justify-content: center;
   min-height: 100dvh;
-  padding: 28px 16px;
-  overflow-y: auto;
-  /* Kein Springen, wenn die Tastatur Platz wegnimmt */
+  padding: 16px;
+  background: var(--bg);
   -webkit-overflow-scrolling: touch;
 }
 
-/* Erst ab genug Höhe zentrieren — dann ist auch keine Tastatur im Weg */
-@media (min-height: 620px) {
-  .auth-seite { justify-content: center; }
+@media (min-height: 700px) {
+  .auth-seite { align-items: center; }
+}
+
+@media (max-height: 520px) {
+  .auth-seite { align-items: flex-start; padding-block: 12px; }
+}
+
+.auth-rahmen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  width: 100%;
+  max-width: 420px;
+}
+
+/* ---------------------------------------------------------- Marken-Panel */
+
+/*
+ * Das Panel ist immer dunkel: im dunklen Thema `--surface-2`, im hellen Thema
+ * das tiefe Bordeaux aus `--accent-ink`. So bleibt der Kontrast in beiden
+ * Themen gleich gut, ohne einen neuen Farbwert zu erfinden.
+ */
+.auth-marke {
+  --marke-tinte: var(--ink);
+  /* Für kleinen Text auf der Akzent-Glow-Fläche: `--muted` allein fällt dort
+     unter 4.5:1, deshalb mit Tinte aufgehellt. */
+  --marke-leise: color-mix(in srgb, var(--muted) 72%, var(--ink));
+  --marke-akzent: color-mix(in srgb, var(--accent) 62%, var(--ink));
+  --marke-haken: color-mix(in srgb, var(--accent) 55%, var(--ink));
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  overflow: hidden;
+  padding: 18px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(120% 95% at 8% 0%, color-mix(in srgb, var(--accent) 30%, var(--surface-2)) 0%, transparent 62%),
+    linear-gradient(160deg, var(--surface-2) 0%, var(--surface-3) 100%);
+  color: var(--marke-tinte);
+  isolation: isolate;
+}
+
+[data-theme='light'] .auth-marke,
+.light .auth-marke {
+  --marke-tinte: var(--accent-soft);
+  --marke-leise: color-mix(in srgb, var(--accent-soft) 68%, var(--surface-3));
+  --marke-akzent: var(--accent-soft);
+  --marke-haken: var(--accent-soft);
+
+  border-color: var(--accent-ink);
+  background:
+    radial-gradient(120% 95% at 8% 0%, color-mix(in srgb, var(--accent) 55%, var(--accent-ink)) 0%, transparent 62%),
+    linear-gradient(160deg, var(--accent-ink) 0%, color-mix(in srgb, var(--accent-ink) 78%, var(--ink)) 100%);
+}
+
+/* Feines Raster als Untergrund — nur Dekoration, bleibt für Screenreader stumm */
+.auth-marke::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--marke-tinte) 8%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--marke-tinte) 8%, transparent) 1px, transparent 1px);
+  background-size: 46px 46px;
+  mask-image: radial-gradient(90% 70% at 12% 0%, var(--ink) 0%, transparent 78%);
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.auth-marke__kopf {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.auth-marke__logo {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: calc(var(--radius) + 2px);
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--marke-tinte) 18%, transparent) inset;
+}
+
+.auth-marke__name {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.auth-marke__sub {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--marke-leise);
+}
+
+.auth-marke__haupt {
+  display: none;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.auth-marke__claim {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 31px;
+  font-weight: 400;
+  line-height: 1.14;
+  letter-spacing: -0.02em;
+  color: var(--marke-tinte);
+  text-wrap: balance;
+}
+
+.auth-marke__text {
+  margin: 0;
+  max-width: 42ch;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--marke-leise);
+}
+
+.auth-nutzen {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.auth-nutzen__punkt {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--marke-tinte);
+}
+
+.auth-nutzen__haken {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 19px;
+  height: 19px;
+  margin-top: 1px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--marke-haken) 26%, transparent);
+  color: var(--marke-haken);
+}
+
+/* Zahlenband: Vorschau der Statistik, keine echten Daten */
+.auth-zahlen {
+  display: none;
+  gap: 0;
+  margin: 0;
+  padding: 13px 0 0;
+  border-top: 1px solid color-mix(in srgb, var(--marke-tinte) 16%, transparent);
+}
+
+.auth-zahl {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-inline: 16px;
+  border-left: 1px solid color-mix(in srgb, var(--marke-tinte) 16%, transparent);
+}
+
+.auth-zahl:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.auth-zahl__wert {
+  font-family: var(--font-zahlen);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--marke-akzent);
+  font-variant-numeric: tabular-nums;
+}
+
+.auth-zahl__label {
+  margin: 4px 0 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--marke-leise);
+}
+
+.auth-marke__satz {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--marke-leise);
+}
+
+/* ------------------------------------------------------------- Formularkarte */
+
+.auth-formspalte {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.auth-karte {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 22px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  animation: auth-einblenden 420ms cubic-bezier(0.22, 0.68, 0.35, 1) both;
+}
+
+@keyframes auth-einblenden {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.auth-karte__kopf {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.auth-karte__titel {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.auth-karte__text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* ------------------------------------------------ Reiter Anmelden/Registrieren */
+
+.auth-tabs {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) + 2px);
+  background: var(--surface-2);
+}
+
+.auth-tab {
+  flex: 1 1 0;
+  min-height: 38px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.auth-tab:hover { color: var(--ink); }
+
+.auth-tab[aria-selected='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.auth-tab[aria-selected='true']:hover { color: var(--on-accent); }
+
+/* ------------------------------------------------------------- Formular */
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.auth-feld {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.auth-feld .label { margin: 0; }
+
+.auth-eingabe {
+  width: 100%;
+  height: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px; /* verhindert das automatische Hineinzoomen auf iOS */
+  line-height: 1.2;
+  outline: none;
+  transition: border-color 130ms ease, box-shadow 130ms ease, background 130ms ease;
 }
 
 /*
- * Tastatur offen: die Seite ist dann deutlich niedriger als das Gerät. Ab hier
- * immer oben ausrichten und die Polsterung verkleinern, damit das erste Feld
- * direkt sichtbar ist.
+ * Platzhalter sind Text: `--placeholder` allein liegt im hellen Thema auf der
+ * Feldfläche (`--surface-2`) bei 4.39:1 — knapp unter der Grenze. Ein Anteil
+ * Tinte hebt ihn in beiden Themen über 4.5:1, ohne den Ton zu wechseln.
  */
-@media (max-height: 500px) {
-  .auth-seite {
-    justify-content: flex-start;
-    padding-top: 14px;
-    padding-bottom: 14px;
-  }
-  .auth-seite__kopf { margin-bottom: 14px; }
+.auth-eingabe::placeholder {
+  color: color-mix(in srgb, var(--placeholder) 78%, var(--ink));
 }
 
-/* Eingabefelder beim Fokus sichtbar halten, auch wenn die Tastatur schiebt */
+.auth-eingabe:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line-strong)); }
+
+.auth-eingabe:focus-visible,
+.auth-eingabe:focus {
+  border-color: var(--accent);
+  background: var(--surface);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+  outline: none;
+}
+
 .auth-seite input:focus,
-.auth-seite select:focus,
-.auth-seite textarea:focus {
+.auth-seite select:focus {
   scroll-margin-top: 20px;
   scroll-margin-bottom: 90px;
 }
 
-/* Einheitliche Mindesthöhe der Felder (44px = bequem mit dem Daumen) */
-.auth-seite input,
-.auth-seite select {
-  min-height: 44px;
-  font-size: 16px; /* verhindert das automatische Hineinzoomen auf iOS */
+/* Passwortfeld mit Sichtbarkeitsschalter */
+.auth-eingabe__rahmen {
+  position: relative;
+  display: block;
 }
+
+.auth-eingabe--passwort { padding-right: 46px; }
+
+.auth-auge {
+  position: absolute;
+  top: 50%;
+  right: 2px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: color 130ms ease, background 130ms ease;
+}
+
+.auth-auge:hover {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+/*
+ * Fehler direkt über dem Knopf. Textfarbe aus `--danger` mit Tinte gemischt:
+ * pures `--danger` wäre im hellen Thema zu hell für kleinen Text (unter 4.5:1).
+ */
+.auth-fehler {
+  --fehler-tinte: color-mix(in srgb, var(--danger) 46%, var(--ink));
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--danger) 52%, var(--line-strong));
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--danger) 13%, var(--surface));
+  color: var(--fehler-tinte);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.auth-knopf {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 46px;
+  margin-top: 2px;
+  padding: 0 18px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--font-sans);
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: 0.005em;
+  cursor: pointer;
+  transition: background 130ms ease, border-color 130ms ease, opacity 130ms ease;
+}
+
+.auth-knopf:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.auth-knopf:disabled {
+  opacity: 0.62;
+  cursor: not-allowed;
+}
+
+.auth-knopf--zweit {
+  min-height: 42px;
+  border-color: var(--line-strong);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.auth-knopf--zweit:hover:not(:disabled) {
+  background: var(--surface-3);
+  border-color: var(--accent);
+}
+
+.auth-spinner { animation: auth-drehen 800ms linear infinite; }
+
+@keyframes auth-drehen {
+  to { transform: rotate(360deg); }
+}
+
+/* --------------------------------------------- Nebenzeilen und Hinweisbox */
+
+.auth-neben {
+  display: flex;
+  justify-content: center;
+}
+
+.auth-textlink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--muted) 55%, transparent);
+  text-underline-offset: 3px;
+  cursor: pointer;
+  transition: color 130ms ease, background 130ms ease;
+}
+
+.auth-textlink:hover {
+  color: var(--ink);
+  background: var(--surface-2);
+}
+
+.auth-hinweis {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+
+.auth-hinweis__text {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.auth-hinweis .label { margin: 0; }
+
+.auth-hinweis__link {
+  display: block;
+  overflow-wrap: anywhere;
+  font-size: 12.5px;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ------------------------------------------------------------------ Fußzeile */
+
+.auth-fuss {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+/* ------------------------------------------------------- Ab 1024 px: zweispaltig */
+
+@media (min-width: 1024px) {
+  .auth-seite { padding: 32px; }
+
+  .auth-rahmen {
+    grid-template-columns: minmax(0, 1fr) minmax(400px, 432px);
+    gap: 20px;
+    align-items: stretch;
+    max-width: 1040px;
+  }
+
+  .auth-marke {
+    gap: 26px;
+    justify-content: space-between;
+    padding: 38px 36px;
+    border-radius: var(--radius-lg);
+  }
+
+  .auth-marke__logo { width: 44px; height: 44px; }
+  .auth-marke__name { font-size: 16px; }
+
+  .auth-marke__haupt { display: flex; gap: 16px; }
+  .auth-zahlen { display: flex; }
+  .auth-marke__satz { display: none; }
+
+  .auth-marke__claim { font-size: clamp(30px, 2.6vw, 36px); }
+
+  .auth-karte { padding: 34px 32px; gap: 20px; }
+  .auth-karte__titel { font-size: 28px; }
+}
+
+@media (min-width: 1024px) and (max-height: 720px) {
+  .auth-marke { padding: 26px 30px; gap: 18px; }
+  .auth-karte { padding: 24px 26px; gap: 15px; }
+  .auth-marke__claim { font-size: 27px; }
+}
+
+/* ------------------------------- Bewegung nur, wenn sie erwünscht ist */
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-karte { animation: none; }
+  .auth-spinner { animation-duration: 1.6s; }
+  .auth-tab,
+  .auth-eingabe,
+  .auth-knopf,
+  .auth-auge,
+  .auth-textlink { transition: none; }
+}
+
 
 /* ------------------------------------------------- Bottom-Tab-Leiste (mobil) */
 
@@ -781,9 +1328,26 @@ body {
     align-items: center;
   }
 
+  /* Der Anmeldeknopf bleibt ein voller Block, nicht eine schmale Pille */
+  .auth-seite .auth-knopf {
+    display: flex;
+    min-height: 48px;
+  }
+
+  .auth-auge {
+    display: grid;
+    min-height: 40px;
+  }
+
   /* Reine Textlinks dürfen flacher bleiben, brauchen aber Polster */
   .auth-seite a:not([class*='rounded']) {
     min-height: 36px;
     padding-block: 6px;
+  }
+
+  /* Fußzeile ist Text, kein Knopf — nicht auf 40px aufblasen */
+  .auth-fuss {
+    display: flex;
+    min-height: 0;
   }
 }
