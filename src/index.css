@@ -1351,3 +1351,308 @@ body {
     min-height: 0;
   }
 }
+
+
+/* ==========================================================================
+   STARTSEITE — Aktion vor Information.
+   Die alte Startseite war eine Willkommensseite mit vier Kennzahlen und sechs
+   Navigationskarten. Hier führt der Weg zur Tat: Neues Match, laufendes Match,
+   dann erst der Stand.
+   ========================================================================== */
+
+.start-kopf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 22px 16px;
+}
+
+.start-kopf__gruss {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.start-kopf__titel {
+  margin: 4px 0 0;
+  font-family: var(--font-serif);
+  font-size: clamp(22px, 4.4vw, 30px);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.start-kopf__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  min-height: 46px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 24px -12px color-mix(in srgb, var(--accent) 70%, transparent);
+  transition: background 130ms ease, transform 130ms ease;
+}
+.start-kopf__cta:hover { background: var(--accent-hover); }
+.start-kopf__cta:active { transform: translateY(1px); }
+
+@media (max-width: 460px) {
+  .start-kopf { flex-wrap: wrap; }
+  .start-kopf__cta { width: 100%; }
+}
+
+/* Laufendes Match: der wichtigste Baustein der Seite */
+.live-karte {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  padding: 18px;
+  margin-bottom: 18px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(120% 100% at 0% 0%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 70%),
+    var(--surface);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 140ms ease;
+}
+.live-karte:hover { border-color: var(--accent); }
+
+.live-karte__kopf {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.live-punkt {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 60%, transparent);
+  animation: live-puls 2s ease-out infinite;
+}
+@keyframes live-puls {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); }
+  70% { box-shadow: 0 0 0 9px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+@media (prefers-reduced-motion: reduce) { .live-punkt { animation: none; } }
+
+.live-karte__paarung {
+  margin-top: 6px;
+  font-family: var(--font-serif);
+  font-size: clamp(19px, 3.6vw, 24px);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.live-karte__meta { font-size: 12.5px; color: var(--muted); }
+
+.live-karte__aktion {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--accent);
+}
+
+/* Stand + Trend */
+.start-stand {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.karte {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  padding: 16px 18px;
+}
+
+.karte__kopf {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.karte__titel {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.karte__notiz { font-size: 11.5px; color: var(--muted); }
+
+.karte__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 32px;
+  border: 0;
+  background: none;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.karte__leer {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+/* Trendlinie */
+.trend { display: grid; gap: 6px; }
+.trend svg { width: 100%; height: 64px; display: block; overflow: visible; }
+.trend__flaeche { fill: color-mix(in srgb, var(--accent) 16%, transparent); }
+.trend__linie {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.trend__punkt { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+.trend__achse {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.trend__leer { margin: 0; font-size: 13px; color: var(--muted); }
+
+/* Form: fünf Punkte */
+.form-reihe { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+
+.form-punkt {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+  background: var(--surface-2);
+}
+.form-punkt--sieg {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.form-quote {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Mini-Liste der letzten Matches */
+.mini-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+
+.mini-zeile {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 4px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+.mini-liste li:first-child .mini-zeile { border-top: 0; }
+.mini-zeile:hover .mini-zeile__wer { color: var(--accent); }
+
+.mini-zeile__wer {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13.5px;
+}
+.mini-zeile__sieger {
+  font-size: 11.5px;
+  font-weight: 650;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.mini-zeile__datum {
+  font-size: 11.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (max-width: 420px) {
+  .mini-zeile { grid-template-columns: 1fr auto; }
+  .mini-zeile__datum { display: none; }
+}
+
+/* Bereiche als Leiste */
+.schnellzugriff {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 28px;
+}
+
+@media (min-width: 720px) {
+  .schnellzugriff { grid-template-columns: repeat(6, 1fr); }
+}
+
+.schnellzugriff__knopf {
+  display: grid;
+  place-items: center;
+  gap: 6px;
+  min-height: 74px;
+  padding: 12px 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 130ms ease, color 130ms ease;
+}
+.schnellzugriff__knopf:hover { border-color: var(--accent); color: var(--accent); }
+.schnellzugriff__knopf svg { color: inherit; }
