@@ -90,6 +90,16 @@
   --accent-ink: #381619;
   --on-accent: #ffffff;
 
+  /* Statusfarben im hellen Modus: eigene, dunklere Werte. Ohne diesen Block
+     erbte Hell die dunklen Statusfarben — #f08a7a auf Weiß ergibt 2,44:1 und
+     damit unlesbaren Fehlertext. Die hellen Werte stehen in paletten.json. */
+  --danger: #b4453a;
+  --danger-soft: rgb(180 69 58 / 0.10);
+  --warn: #8a5410;
+  --warn-soft: rgb(138 84 16 / 0.10);
+  --success: #2f7d5a;
+  --success-soft: rgb(47 125 90 / 0.10);
+
   color-scheme: light;
 }
 

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Bot, Sparkles } from 'lucide-react';
 import { api } from '../lib/api';
+import { LeerZustand } from '../design/LeerZustand';
 import type { Player, PlayerStats } from '../lib/types';
 
 const BOARD_ORDER = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
@@ -173,9 +174,13 @@ export function StatsPage() {
       </div>
 
       {!stats || stats.darts === 0 ? (
-        <div className="card p-6 text-center text-sm text-[var(--color-muted)]">
-          Noch keine Würfe im Zeitraum — spiele ein Match, dann füllt sich die Statistik.
-        </div>
+        <LeerZustand
+          motiv="darts"
+          titel="Für diesen Zeitraum gibt es noch Würfe"
+          text="Sobald ein Match gespielt ist, stehen hier Average, First 9, Doppelquote, 180er und der beste Zug."
+          schritte={['Match spielen', 'Zeitraum wählen', 'Zahlen vergleichen']}
+          aktion={from || to ? { label: 'Zeitraum zurücksetzen', onClick: () => { setFrom(''); setTo(''); } } : undefined}
+        />
       ) : (
         <>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">

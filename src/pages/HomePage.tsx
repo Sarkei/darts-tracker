@@ -5,6 +5,8 @@ import { useAuth } from '../lib/auth';
 import type { MatchSummary, PlayerStats } from '../lib/types';
 import { PageHead } from '../components/AppShell';
 import { DetailSheet, StatButton, type DetailDef } from '../components/DetailSheet';
+import { LeerZustand } from '../design/LeerZustand';
+import { Onboarding } from '../design/Onboarding';
 
 /**
  * Startseite — nach dem Vorbild von Strava/Strong: erst die Aktion, dann der
@@ -44,7 +46,11 @@ function num(value: number, stellen = 1): string {
  */
 function Trend({ werte, hoehe = 64 }: { werte: number[]; hoehe?: number }) {
   if (werte.length < 2) {
-    return <p className="trend__leer">Noch zu wenig Daten für einen Verlauf.</p>;
+    return (
+      <p className="trend__leer">
+        Der Verlauf entsteht ab dem zweiten Spieltag — zwei Wochen reichen.
+      </p>
+    );
   }
   const breite = 300;
   const max = Math.max(...werte);
@@ -102,6 +108,7 @@ export function HomePage({ onNavigate }: { onNavigate: (to: string) => void }) {
     })();
   }, []);
 
+  const matchesAnzahl = matches.length;
   const laufend = matches.filter((m) => m.status === 'active');
   const beendet = matches.filter((m) => m.status !== 'active');
   const zuletzt = beendet.slice(0, 3);
@@ -193,6 +200,24 @@ export function HomePage({ onNavigate }: { onNavigate: (to: string) => void }) {
         </button>
       </header>
 
+      {/* 1b. Erste Schritte — einmalig, verschwindet nach Erledigung oder Klick */}
+      {loaded && (
+        <div className="app-container">
+          <Onboarding
+            schluessel="darts"
+            version={1}
+            titel="Drei Handgriffe, dann läuft's"
+            text="Ein Match rechnet sich von selbst: Restpunkte, Doppel-Auscheck und Statistik."
+            schritte={[
+              { text: 'Spieler anlegen', erledigt: matchesAnzahl > 0 },
+              { text: 'Match starten', erledigt: matchesAnzahl > 0 },
+              { text: 'Rangliste ansehen', erledigt: matchesAnzahl > 0 },
+            ]}
+            aktion={{ label: 'Neues Match', onClick: () => onNavigate('/new') }}
+          />
+        </div>
+      )}
+
       {/* 2. Laufendes Match zuerst — das ist die eigentliche Aktion */}
       {laufend.map((m) => (
         <section key={m.id} className="app-container">
@@ -264,9 +289,13 @@ export function HomePage({ onNavigate }: { onNavigate: (to: string) => void }) {
             </button>
           </div>
           {zuletzt.length === 0 ? (
-            <p className="karte__leer">
-              Noch kein Match beendet. Das erste Leg ist zwei Klicks entfernt.
-            </p>
+            <LeerZustand
+              motiv="darts"
+              frei
+              titel="Das erste Leg wartet"
+              text="Starte ein Match — Restpunkte, Doppel und Average rechnet die App mit."
+              aktion={{ label: 'Match starten', onClick: () => onNavigate('/new') }}
+            />
           ) : (
             <ul className="mini-liste">
               {zuletzt.map((m) => {

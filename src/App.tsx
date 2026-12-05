@@ -129,7 +129,9 @@ export default function App() {
       {isMatch && <MatchPage matchId={Number(matchDetail![1])} onNavigate={navigate} />}
       {cameraDetail && <CameraPage matchId={Number(cameraDetail[1])} onNavigate={navigate} />}
       {remoteDetail && <RemotePage matchId={Number(remoteDetail[1])} onNavigate={navigate} />}
-      {route === '/history' && <HistoryPage onOpen={(id) => navigate(`/match/${id}`)} />}
+      {route === '/history' && (
+        <HistoryPage onOpen={(id) => navigate(`/match/${id}`)} onNeu={() => navigate('/new')} />
+      )}
       {route === '/stats' && <StatsPage />}
       {route === '/training' && <TrainingPage />}
       {route === '/tournament' && <TournamentPage onOpenMatch={(id) => navigate(`/match/${id}`)} />}

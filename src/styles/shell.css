@@ -1,36 +1,28 @@
 /* ==========================================================================
-   App-Shell: Aufbau und Komponenten nach dem Vorbild der Portfolio-Seite.
-   Setzt die Tokens aus theme.css voraus. Frameworkunabhängig (reines CSS).
-   Keine Hex-Werte — nur var(--…), damit Hell/Dunkel automatisch folgt.
+   GERUEST.CSS — ZENTRAL. Gilt für alle Apps. Nicht in den Apps ändern!
+   Erzeugt aus geruest.css + geruest-2.css + geruest-3.css.
+   Farben kommen aus farben.css (Generator: build.py).
    ========================================================================== */
 
-/* --- Grundgerüst ------------------------------------------------------- */
+/* --- Teil 1: Grundgerüst, Kopfzeile --- */
 .app {
   min-height: 100vh;
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
 }
 
 .app-container {
   width: 100%;
-  max-width: 1360px; /* Portfolio-Vorlage: breiter Inhalt */
+  max-width: var(--inhalt-breite, 1360px);
   margin-inline: auto;
-  padding-inline: 20px;
+  padding-inline: var(--rand, 20px);
 }
 
-/* Zweiter Grauton als abgesetzte Sektion */
 .app-band {
   background: var(--surface-2);
   border-top: 1px solid var(--line);
-}
-
-.app-footer {
-  background: var(--surface-2);
-  border-top: 1px solid var(--line);
-  color: var(--muted);
-  font-size: 13px;
-  padding-block: 12px;
 }
 
 /* --- Kopfzeile --------------------------------------------------------- */
@@ -38,8 +30,8 @@
   position: sticky;
   top: 0;
   z-index: 40;
-  background: color-mix(in srgb, var(--bg) 85%, transparent);
-  backdrop-filter: blur(10px);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--line);
 }
 
@@ -47,201 +39,834 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding-block: 12px;
+  gap: var(--kopf-abstand, 16px);
+  min-height: var(--kopf-hoehe, 64px);
 }
 
 .app-brand {
   display: flex;
   align-items: center;
   gap: 10px;
-  text-align: left;
-  background: none;
   border: 0;
+  background: transparent;
   padding: 0;
   cursor: pointer;
-  color: inherit;
+  text-align: left;
+  flex: none;
 }
 
 .app-brand__mark {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 999px;
-  background: var(--accent-soft);
-  color: var(--accent-ink);
-  border: 1px solid var(--line);
+  width: var(--marke-groesse, 40px);
+  height: var(--marke-groesse, 40px);
   flex: none;
+  border-radius: calc(var(--radius) + 2px);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--accent);
+  overflow: hidden;
+}
+
+.app-brand__mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .app-brand__text {
   font-family: var(--font-serif);
-  font-size: 15px;
-  line-height: 1.2;
+  font-size: var(--marke-schrift, 15px);
+  line-height: 1.15;
+  color: var(--ink);
+  white-space: nowrap;
 }
 
 .app-brand__sub {
   display: block;
   font-family: var(--font-sans);
-  font-size: 11px;
-  text-transform: uppercase;
+  font-size: 10.5px;
+  font-weight: 600;
   letter-spacing: 0.14em;
+  text-transform: uppercase;
   color: var(--muted);
   margin-top: 2px;
 }
 
-/* Navigation als Pillen */
+/* --- Teil 2: Navigation, Seitenkopf, Karten, Kennzahlen --- */
 .app-nav {
-  display: none;
+  display: flex;
   align-items: center;
   gap: 4px;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
-
-@media (min-width: 768px) {
-  .app-nav { display: flex; }
-}
+.app-nav::-webkit-scrollbar { display: none; }
 
 .app-nav-item {
-  border: 0;
-  background: none;
-  cursor: pointer;
-  border-radius: 999px;
-  /* Tippziel: 6px-Padding ergab 33px. Jetzt 44px, wie im Kit. */
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
-  padding: 0 14px;
-  font-size: 14px;
+  gap: 6px;
+  flex: none;
+  min-height: var(--ziel-hoehe, 38px);
+  padding: 9px 14px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
   color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
   text-decoration: none;
   white-space: nowrap;
-  transition: color 140ms ease, background-color 140ms ease;
+  transition: background 120ms ease, color 120ms ease;
 }
 
-.app-nav-item:hover { color: var(--ink); }
+.app-nav-item:hover { background: var(--surface-2); color: var(--ink); }
 
 .app-nav-item.is-active {
   background: var(--accent-soft);
-  color: var(--on-accent-soft);
+  color: var(--accent-ink);
+  font-weight: 600;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
 }
 
-/* Runde Icon-Knöpfe rechts in der Kopfzeile */
-.app-iconbtn {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 999px;
-  border: 1px solid var(--line-strong);
-  background: transparent;
-  color: var(--ink);
-  cursor: pointer;
-  transition: color 140ms ease, border-color 140ms ease;
-}
-
-.app-iconbtn:hover { color: var(--ink); border-color: var(--line-strong); }
-
-.app-actions { display: flex; align-items: center; gap: 6px; }
-
-/* Mobilmenü */
-.app-mobile-toggle { display: grid; }
-@media (min-width: 768px) { .app-mobile-toggle { display: none; } }
-
-.app-mobile-nav {
-  border-top: 1px solid var(--line);
-  background: var(--bg);
-  padding: 12px 20px;
+.app-actions {
   display: flex;
-  flex-direction: column;
-}
-
-.app-mobile-nav a,
-.app-mobile-nav button {
-  border: 0;
-  background: none;
-  text-align: left;
-  padding: 8px;
-  border-radius: 8px;
-  font-size: 14px;
-  color: var(--muted);
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.app-mobile-nav a:hover,
-.app-mobile-nav button:hover { background: var(--surface-2); color: var(--ink); }
-
-/* --- Seitenkopf -------------------------------------------------------- */
-.app-hero {
-  padding-top: 48px;
-  padding-bottom: 16px;
-}
-
-.app-badge {
-  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  border-radius: 999px;
-  padding: 4px 12px;
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.app-badge::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  background: var(--accent);
+  gap: 6px;
   flex: none;
 }
 
-.app-title {
-  font-family: var(--font-serif);
-  font-weight: 400;
-  letter-spacing: -0.02em;
-  line-height: 1.08;
-  font-size: 36px;
-  margin: 20px 0 0;
+.app-iconbtn {
+  display: grid;
+  place-items: center;
+  width: var(--ziel-hoehe, 38px);
+  height: var(--ziel-hoehe, 38px);
+  flex: none;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color 120ms ease, color 120ms ease;
 }
 
-@media (min-width: 640px) { .app-title { font-size: 48px; } }
+.app-iconbtn:hover { border-color: var(--accent); color: var(--accent); }
+
+.app-mobile-nav {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  scrollbar-width: none;
+}
+.app-mobile-nav::-webkit-scrollbar { display: none; }
+
+@media (min-width: 768px) {
+  .app-mobile-nav { display: none; }
+}
+
+@media (max-width: 767px) {
+  .app-header__inner { flex-wrap: wrap; row-gap: 8px; }
+  .app-nav.desktop-only { display: none; }
+  .app-brand__sub { font-size: 9.5px; }
+}
+
+/* --- Seitenkopf -------------------------------------------------------- */
+.app-hero { padding-block: var(--hero-abstand, 40px) 24px; }
+
+.app-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.app-eyebrow::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.app-title {
+  margin: 14px 0 0;
+  font-family: var(--font-serif);
+  font-size: var(--titel-groesse, clamp(26px, 4vw, 36px));
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
 
 .app-lede {
-  margin-top: 16px;
-  max-width: 42rem;
-  font-size: 18px;
+  margin-top: 10px;
+  max-width: 62ch;
+  font-size: 15px;
   line-height: 1.6;
+  color: var(--muted);
+}
+
+/* --- Karten und Raster ------------------------------------------------- */
+.app-grid {
+  display: grid;
+  gap: var(--raster-abstand, 16px);
+  align-items: start;
+}
+
+@media (min-width: 640px) { .app-grid--2 { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) {
+  .app-grid--3 { grid-template-columns: repeat(3, 1fr); }
+  .app-grid--4 { grid-template-columns: repeat(4, 1fr); }
+}
+
+.app-card {
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  padding: var(--karte-padding, 20px);
+}
+
+.app-card--link {
+  cursor: pointer;
+  transition: border-color 140ms ease;
+}
+.app-card--link:hover { border-color: var(--accent); }
+
+.app-section { padding-block: var(--sektion-abstand, 32px); }
+.app-section + .app-section { border-top: 1px solid var(--line); }
+
+.app-section-title {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-weight: 400;
+  color: var(--ink);
+  margin: 0 0 14px;
+}
+
+.app-label {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   color: var(--muted);
 }
 
 /* --- Kennzahlen -------------------------------------------------------- */
 .stat-row {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1px;
-  background: var(--line);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
   overflow: hidden;
-  margin-top: 40px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--line);
 }
 
-@media (min-width: 640px) { .stat-row { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 560px) {
+  .stat-row { grid-template-columns: repeat(var(--stats, 4), 1fr); }
+}
+
+.stat { background: var(--surface); padding: var(--karte-padding, 20px); }
+
+.stat__wert {
+  font-family: var(--font-zahlen, var(--font-serif));
+  font-size: var(--stat-groesse, 26px);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.stat__wert--akzent { color: var(--accent); }
+
+.stat__label {
+  margin-top: 7px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* --- Teil 3: Formulare, Knöpfe, Login, Fußleiste, Tabelle --- */
+.app-input,
+.app-select,
+.app-textarea {
+  width: 100%;
+  border-radius: calc(var(--radius) - 2px);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  padding: 10px 12px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  color: var(--ink);
+  outline: none;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.app-input::placeholder { color: var(--placeholder); }
+
+.app-input:focus,
+.app-select:focus,
+.app-textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.app-input--suche { padding-left: 34px; }
+
+.app-feld { display: flex; flex-direction: column; gap: 6px; }
+
+/* --- Knöpfe ------------------------------------------------------------ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: var(--ziel-hoehe, 38px);
+  padding: 9px 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.btn:hover { background: var(--accent-hover); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.btn-outline {
+  background: var(--surface-2);
+  border-color: var(--accent);
+  color: var(--ink);
+}
+.btn-outline:hover { background: var(--surface-3); border-color: var(--accent-hover); }
+
+.btn-ghost {
+  background: transparent;
+  border-color: var(--line-strong);
+  color: var(--muted);
+}
+.btn-ghost:hover { color: var(--ink); border-color: var(--accent); }
+
+/* --- Login (Aufbau identisch, Farbe aus der Palette) ------------------- */
+.login {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: var(--bg);
+}
+
+.login__box {
+  width: 100%;
+  max-width: 430px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.login__marke { display: flex; align-items: center; gap: 12px; }
+
+.login__marke img {
+  width: 46px;
+  height: 46px;
+  border-radius: calc(var(--radius) + 2px);
+  border: 1px solid var(--line);
+}
+
+.login__karte {
+  border-radius: var(--radius);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  padding: 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.login__titel {
+  font-family: var(--font-serif);
+  font-size: 25px;
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--ink);
+  margin: 0;
+}
+
+.login__text {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--muted);
+  margin: 0;
+}
+
+.login__hinweis {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  border-radius: calc(var(--radius) - 2px);
+  border: 1px solid var(--line);
+  background: var(--accent-soft);
+  padding: 12px 13px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--accent-ink);
+}
+
+.login__fehler {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  border-radius: calc(var(--radius) - 2px);
+  border: 1px solid var(--danger);
+  background: var(--danger-soft);
+  padding: 12px 13px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--danger);
+}
+
+.login__form { display: flex; flex-direction: column; gap: 14px; }
+
+/* --- Fußleiste (flach, einzeilig) ------------------------------------- */
+.app-footer {
+  background: var(--surface-2);
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.app-footer__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 11px;
+}
+
+/* --- Tabelle ----------------------------------------------------------- */
+.app-table {
+  width: 100%;
+  max-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13.5px;
+  table-layout: fixed;
+}
+
+.app-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: left;
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+  user-select: none;
+}
+
+.app-table thead th:hover { color: var(--ink); }
+
+.app-table tbody td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+  color: var(--ink);
+}
+
+.app-table tbody tr:last-child td { border-bottom: 0; }
+.app-table tbody tr:hover td { background: var(--surface-2); }
+
+/* --- Kleine Bauteile -------------------------------------------------- */
+.app-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 3px 9px;
+}
+
+.app-badge--ok { background: var(--accent-soft); border-color: transparent; color: var(--accent-ink); }
+.app-badge--warn { background: var(--warn-soft); border-color: transparent; color: var(--warn); }
+.app-badge--danger { background: var(--danger-soft); border-color: transparent; color: var(--danger); }
+
+.app-leer {
+  border-radius: var(--radius);
+  border: 1px dashed var(--line-strong);
+  background: var(--surface);
+  padding: 28px 20px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+/* ------------------------------------------------------------------ *
+ * Leerzustand mit Bildsprache
+ *
+ * Eine leere Fläche ist der häufigste Zustand einer frisch angelegten
+ * Installation — und der einzige, den der Nutzer ohne Hilfe sieht. Deshalb
+ * steht hier kein Satz, sondern: Zeichen, Frage, Nutzen, drei Schritte,
+ * eine Hauptaktion. Farben nur über Tokens, damit beide Modi stimmen.
+ * ------------------------------------------------------------------ */
+.leer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  padding: 34px 22px 30px;
+  color: var(--ink);
+}
+
+.leer--frei {
+  border-style: none;
+  background: transparent;
+  padding: 18px 8px;
+}
+
+.leer-bild {
+  color: var(--accent);
+  flex: none;
+}
+
+.leer-bild__flaeche {
+  fill: var(--accent-soft);
+}
+
+.leer-punkt {
+  fill: currentColor;
+  stroke: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: leer-atmen 3.2s ease-in-out infinite;
+}
+
+@keyframes leer-atmen {
+  0%, 100% { opacity: 0.35; }
+  50%      { opacity: 0.9; }
+}
+
+.leer__titel {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  max-width: 28ch;
+}
+
+.leer__text {
+  margin: 0;
+  max-width: 44ch;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.leer__schritte {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 18px;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: leer;
+}
+
+.leer__schritte li {
+  counter-increment: leer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.leer__schritte li::before {
+  content: counter(leer);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.leer__aktion {
+  margin-top: 6px;
+}
+
+/* ------------------------------------------------------------------ *
+ * Ladezustand
+ *
+ * Ein „Lädt…"-Text ist keine Rückmeldung. Der Schimmer zeigt, wo gleich
+ * etwas steht — gleiche Proportionen wie der fertige Inhalt, sonst springt
+ * das Layout beim Einsetzen.
+ * ------------------------------------------------------------------ */
+.skelett {
+  border-radius: var(--radius);
+  background: linear-gradient(
+    100deg,
+    var(--surface-2) 20%,
+    var(--surface-3, var(--surface-2)) 38%,
+    var(--surface-2) 56%
+  );
+  background-size: 220% 100%;
+  animation: skelett-lauf 1.35s ease-in-out infinite;
+}
+
+@keyframes skelett-lauf {
+  from { background-position: 140% 0; }
+  to   { background-position: -40% 0; }
+}
+
+.skelett + .skelett { margin-top: 10px; }
+
+.skelett--zeile   { height: 52px; }
+.skelett--karte   { height: 92px; }
+.skelett--titel   { height: 20px; width: 38%; }
+.skelett--text    { height: 12px; width: 72%; }
+
+/* ------------------------------------------------------------------ *
+ * Mikro-Interaktionen
+ *
+ * Drei Bewegungen, die eine Oberfläche lebendig machen, ohne zu blinken:
+ * Knopf gibt beim Drücken nach, Karten kommen kurz gestaffelt herein, und
+ * Zahlen mit `data-zaehler` zählen beim ersten Sichtbarwerden hoch.
+ * Alles respektiert `prefers-reduced-motion` (Block weiter unten).
+ * ------------------------------------------------------------------ */
+.btn,
+.btn-outline,
+.btn-ghost,
+.app-nav-item,
+.app-iconbtn,
+.chip,
+button:not([data-ohne-druck]) {
+  transition: transform 90ms ease, background 120ms ease, color 120ms ease,
+    border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.btn:active:not(:disabled),
+.btn-outline:active:not(:disabled),
+.btn-ghost:active:not(:disabled),
+.app-nav-item:active,
+.app-iconbtn:active,
+.chip:active,
+button:not([data-ohne-druck]):active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.app-card,
+.stat {
+  transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.app-card--hebbar:hover {
+  transform: translateY(-2px);
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+.herein {
+  animation: herein 260ms ease both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+
+@keyframes herein {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ------------------------------------------------------------------ *
+ * Onboarding — einmalige Karte mit den ersten drei Handgriffen
+ *
+ * Sitzt im normalen Fluss der Startseite, nicht als Overlay. Dadurch
+ * bleibt die Hauptaktion bedienbar, während die Karte erklärt, was zu tun
+ * ist. Verschwindet dauerhaft nach „Verstanden" oder wenn alles erledigt
+ * ist (localStorage, Schlüssel + Version).
+ * ------------------------------------------------------------------ */
+.onboard {
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-lg);
+  background: var(--accent-soft);
+  padding: 18px 18px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.onboard__kopf {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.onboard__titel {
+  margin: 2px 0 0;
+  font-size: 16.5px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--accent-ink);
+  line-height: 1.25;
+}
+
+.onboard__text {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink);
+  opacity: 0.85;
+  max-width: 52ch;
+}
+
+.onboard__zu {
+  flex: none;
+  color: var(--accent-ink);
+  background: transparent;
+  border-color: transparent;
+}
+
+.onboard__liste {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.onboard__schritt {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.onboard__schritt.ist-fertig {
+  color: var(--muted);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.onboard__nr {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 11.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  flex: none;
+}
+
+.onboard__schritt.ist-fertig .onboard__nr {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  text-decoration: none;
+}
+
+.onboard__fuss {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
 
 /*
- * Kennzahl-Kacheln — Maße vom Fitness-Tracker (Tims Referenz): 14px Polster,
- * 22px Wert, 10px Label. Vorher 20px Polster und 30px Wert: auf dem Handy
- * nahm die Leiste damit fast den halben Schirm ein.
+ * Nur für Screenreader sichtbar.
+ *
+ * Tailwind 4 bringt `sr-only` nicht von selbst mit, und nicht jede App nutzt
+ * Tailwind — deshalb steht die Klasse hier im gemeinsamen Gerüst. Gedacht für
+ * Live-Regionen (`role="status"`), die den Stand ansagen, ohne das Bild zu
+ * verändern, und für Sprungmarken am Seitenanfang.
+ *
+ * Nicht `display: none` verwenden: so verschwindet der Text auch für
+ * Screenreader und die Ansage findet nie statt.
  */
-.stat {
-  background: var(--surface);
-  padding: 12px 14px;
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
 }
+
+.sr-only:focus-visible,
+.sr-only:focus {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 0;
+  overflow: visible;
+  clip: auto;
+  white-space: normal;
+}
+
+/* --- App-spezifisch: aus der alten shell.css übernommen --- */
+
+
+/* Mobilmenü */
+/* Mobilmenü-Umschalter: unter 768px sichtbar, darüber versteckt. */
+.app-mobile-toggle { display: grid; }
+@media (min-width: 768px) { .app-mobile-toggle { display: none; } }
+
 
 .stat__value {
   font-family: var(--font-sans);
@@ -251,16 +876,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.stat__label {
-  margin-top: 6px;
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  color: var(--muted);
-}
-
-/* --- Sektionen, Karten, Buttons ---------------------------------------- */
-.app-section { padding-block: 64px; }
 
 .app-section__head {
   display: flex;
@@ -270,6 +885,7 @@
   gap: 12px;
 }
 
+
 .app-section__title {
   font-family: var(--font-serif);
   font-weight: 400;
@@ -278,30 +894,12 @@
   margin: 0;
 }
 
+
 @media (min-width: 640px) { .app-section__title { font-size: 36px; } }
+
 
 .app-section__note { font-size: 14px; color: var(--muted); }
 
-.app-grid {
-  display: grid;
-  gap: 16px;
-  margin-top: 32px;
-  align-items: start;
-}
-
-@media (min-width: 640px) { .app-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1024px) { .app-grid--three { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-
-.app-card {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  padding: 20px;
-  transition: border-color 140ms ease;
-}
-
-.app-card--link { cursor: pointer; text-decoration: none; color: inherit; display: block; text-align: left; }
-.app-card--link:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
 
 .app-card__title {
   font-family: var(--font-serif);
@@ -312,19 +910,296 @@
   margin: 10px 0 4px;
 }
 
+
 .app-card__text { font-size: 14px; line-height: 1.6; color: var(--muted); }
 
-.app-label {
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
+/* KIT-BAUSTEINE ANFANG — erzeugt von kit/bausteine-verteilen.py, nicht von Hand ändern */
+/* ------------------------------------------------------------------ *
+ * Leerzustand mit Bildsprache
+ *
+ * Eine leere Fläche ist der häufigste Zustand einer frisch angelegten
+ * Installation — und der einzige, den der Nutzer ohne Hilfe sieht. Deshalb
+ * steht hier kein Satz, sondern: Zeichen, Frage, Nutzen, drei Schritte,
+ * eine Hauptaktion. Farben nur über Tokens, damit beide Modi stimmen.
+ * ------------------------------------------------------------------ */
+.leer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  padding: 34px 22px 30px;
+  color: var(--ink);
+}
+
+.leer--frei {
+  border-style: none;
+  background: transparent;
+  padding: 18px 8px;
+}
+
+.leer-bild {
+  color: var(--accent);
+  flex: none;
+}
+
+.leer-bild__flaeche {
+  fill: var(--accent-soft);
+}
+
+.leer-punkt {
+  fill: currentColor;
+  stroke: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: leer-atmen 3.2s ease-in-out infinite;
+}
+
+@keyframes leer-atmen {
+  0%, 100% { opacity: 0.35; }
+  50%      { opacity: 0.9; }
+}
+
+.leer__titel {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  max-width: 28ch;
+}
+
+.leer__text {
+  margin: 0;
+  max-width: 44ch;
+  font-size: 13.5px;
+  line-height: 1.5;
   color: var(--muted);
 }
 
-/* Umrandeter Knopf: graue Flaeche, gruene Kante - sichtbar ohne grell zu werden */
-.btn-outline {
-  border: 1px solid var(--accent);
+.leer__schritte {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 18px;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: leer;
+}
+
+.leer__schritte li {
+  counter-increment: leer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.leer__schritte li::before {
+  content: counter(leer);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
   background: var(--surface-2);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.leer__aktion {
+  margin-top: 6px;
+}
+
+/* ------------------------------------------------------------------ *
+ * Ladezustand
+ *
+ * Ein „Lädt…"-Text ist keine Rückmeldung. Der Schimmer zeigt, wo gleich
+ * etwas steht — gleiche Proportionen wie der fertige Inhalt, sonst springt
+ * das Layout beim Einsetzen.
+ * ------------------------------------------------------------------ */
+.skelett {
+  border-radius: var(--radius);
+  background: linear-gradient(
+    100deg,
+    var(--surface-2) 20%,
+    var(--surface-3, var(--surface-2)) 38%,
+    var(--surface-2) 56%
+  );
+  background-size: 220% 100%;
+  animation: skelett-lauf 1.35s ease-in-out infinite;
+}
+
+@keyframes skelett-lauf {
+  from { background-position: 140% 0; }
+  to   { background-position: -40% 0; }
+}
+
+.skelett + .skelett { margin-top: 10px; }
+
+.skelett--zeile   { height: 52px; }
+.skelett--karte   { height: 92px; }
+.skelett--titel   { height: 20px; width: 38%; }
+.skelett--text    { height: 12px; width: 72%; }
+
+/* ------------------------------------------------------------------ *
+ * Mikro-Interaktionen
+ *
+ * Drei Bewegungen, die eine Oberfläche lebendig machen, ohne zu blinken:
+ * Knopf gibt beim Drücken nach, Karten kommen kurz gestaffelt herein, und
+ * Zahlen mit `data-zaehler` zählen beim ersten Sichtbarwerden hoch.
+ * Alles respektiert `prefers-reduced-motion` (Block weiter unten).
+ * ------------------------------------------------------------------ */
+.btn,
+.btn-outline,
+.btn-ghost,
+.app-nav-item,
+.app-iconbtn,
+.chip,
+button:not([data-ohne-druck]) {
+  transition: transform 90ms ease, background 120ms ease, color 120ms ease,
+    border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.btn:active:not(:disabled),
+.btn-outline:active:not(:disabled),
+.btn-ghost:active:not(:disabled),
+.app-nav-item:active,
+.app-iconbtn:active,
+.chip:active,
+button:not([data-ohne-druck]):active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.app-card,
+.stat {
+  transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.app-card--hebbar:hover {
+  transform: translateY(-2px);
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+.herein {
+  animation: herein 260ms ease both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+
+@keyframes herein {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ------------------------------------------------------------------ *
+ * Onboarding — einmalige Karte mit den ersten drei Handgriffen
+ *
+ * Sitzt im normalen Fluss der Startseite, nicht als Overlay. Dadurch
+ * bleibt die Hauptaktion bedienbar, während die Karte erklärt, was zu tun
+ * ist. Verschwindet dauerhaft nach „Verstanden" oder wenn alles erledigt
+ * ist (localStorage, Schlüssel + Version).
+ * ------------------------------------------------------------------ */
+.onboard {
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-lg);
+  background: var(--accent-soft);
+  padding: 18px 18px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.onboard__kopf {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.onboard__titel {
+  margin: 2px 0 0;
+  font-size: 16.5px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--accent-ink);
+  line-height: 1.25;
+}
+
+.onboard__text {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink);
+  opacity: 0.85;
+  max-width: 52ch;
+}
+
+.onboard__zu {
+  flex: none;
+  color: var(--accent-ink);
+  background: transparent;
+  border-color: transparent;
+}
+
+.onboard__liste {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.onboard__schritt {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
   color: var(--ink);
 }
-.btn-outline:hover { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+
+.onboard__schritt.ist-fertig {
+  color: var(--muted);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.onboard__nr {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 11.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  flex: none;
+}
+
+.onboard__schritt.ist-fertig .onboard__nr {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  text-decoration: none;
+}
+
+.onboard__fuss {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+/* KIT-BAUSTEINE ENDE */

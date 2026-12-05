@@ -528,6 +528,297 @@
   font-size: 13.5px;
 }
 
+/* ------------------------------------------------------------------ *
+ * Leerzustand mit Bildsprache
+ *
+ * Eine leere Fläche ist der häufigste Zustand einer frisch angelegten
+ * Installation — und der einzige, den der Nutzer ohne Hilfe sieht. Deshalb
+ * steht hier kein Satz, sondern: Zeichen, Frage, Nutzen, drei Schritte,
+ * eine Hauptaktion. Farben nur über Tokens, damit beide Modi stimmen.
+ * ------------------------------------------------------------------ */
+.leer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  padding: 34px 22px 30px;
+  color: var(--ink);
+}
+
+.leer--frei {
+  border-style: none;
+  background: transparent;
+  padding: 18px 8px;
+}
+
+.leer-bild {
+  color: var(--accent);
+  flex: none;
+}
+
+.leer-bild__flaeche {
+  fill: var(--accent-soft);
+}
+
+.leer-punkt {
+  fill: currentColor;
+  stroke: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: leer-atmen 3.2s ease-in-out infinite;
+}
+
+@keyframes leer-atmen {
+  0%, 100% { opacity: 0.35; }
+  50%      { opacity: 0.9; }
+}
+
+.leer__titel {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  max-width: 28ch;
+}
+
+.leer__text {
+  margin: 0;
+  max-width: 44ch;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.leer__schritte {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 18px;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: leer;
+}
+
+.leer__schritte li {
+  counter-increment: leer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.leer__schritte li::before {
+  content: counter(leer);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.leer__aktion {
+  margin-top: 6px;
+}
+
+/* ------------------------------------------------------------------ *
+ * Ladezustand
+ *
+ * Ein „Lädt…"-Text ist keine Rückmeldung. Der Schimmer zeigt, wo gleich
+ * etwas steht — gleiche Proportionen wie der fertige Inhalt, sonst springt
+ * das Layout beim Einsetzen.
+ * ------------------------------------------------------------------ */
+.skelett {
+  border-radius: var(--radius);
+  background: linear-gradient(
+    100deg,
+    var(--surface-2) 20%,
+    var(--surface-3, var(--surface-2)) 38%,
+    var(--surface-2) 56%
+  );
+  background-size: 220% 100%;
+  animation: skelett-lauf 1.35s ease-in-out infinite;
+}
+
+@keyframes skelett-lauf {
+  from { background-position: 140% 0; }
+  to   { background-position: -40% 0; }
+}
+
+.skelett + .skelett { margin-top: 10px; }
+
+.skelett--zeile   { height: 52px; }
+.skelett--karte   { height: 92px; }
+.skelett--titel   { height: 20px; width: 38%; }
+.skelett--text    { height: 12px; width: 72%; }
+
+/* ------------------------------------------------------------------ *
+ * Mikro-Interaktionen
+ *
+ * Drei Bewegungen, die eine Oberfläche lebendig machen, ohne zu blinken:
+ * Knopf gibt beim Drücken nach, Karten kommen kurz gestaffelt herein, und
+ * Zahlen mit `data-zaehler` zählen beim ersten Sichtbarwerden hoch.
+ * Alles respektiert `prefers-reduced-motion` (Block weiter unten).
+ * ------------------------------------------------------------------ */
+.btn,
+.btn-outline,
+.btn-ghost,
+.app-nav-item,
+.app-iconbtn,
+.chip,
+button:not([data-ohne-druck]) {
+  transition: transform 90ms ease, background 120ms ease, color 120ms ease,
+    border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.btn:active:not(:disabled),
+.btn-outline:active:not(:disabled),
+.btn-ghost:active:not(:disabled),
+.app-nav-item:active,
+.app-iconbtn:active,
+.chip:active,
+button:not([data-ohne-druck]):active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.app-card,
+.stat {
+  transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.app-card--hebbar:hover {
+  transform: translateY(-2px);
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+.herein {
+  animation: herein 260ms ease both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+
+@keyframes herein {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ------------------------------------------------------------------ *
+ * Onboarding — einmalige Karte mit den ersten drei Handgriffen
+ *
+ * Sitzt im normalen Fluss der Startseite, nicht als Overlay. Dadurch
+ * bleibt die Hauptaktion bedienbar, während die Karte erklärt, was zu tun
+ * ist. Verschwindet dauerhaft nach „Verstanden" oder wenn alles erledigt
+ * ist (localStorage, Schlüssel + Version).
+ * ------------------------------------------------------------------ */
+.onboard {
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-lg);
+  background: var(--accent-soft);
+  padding: 18px 18px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.onboard__kopf {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.onboard__titel {
+  margin: 2px 0 0;
+  font-size: 16.5px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--accent-ink);
+  line-height: 1.25;
+}
+
+.onboard__text {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink);
+  opacity: 0.85;
+  max-width: 52ch;
+}
+
+.onboard__zu {
+  flex: none;
+  color: var(--accent-ink);
+  background: transparent;
+  border-color: transparent;
+}
+
+.onboard__liste {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.onboard__schritt {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.onboard__schritt.ist-fertig {
+  color: var(--muted);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.onboard__nr {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 11.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  flex: none;
+}
+
+.onboard__schritt.ist-fertig .onboard__nr {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  text-decoration: none;
+}
+
+.onboard__fuss {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+
+
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 @media (prefers-reduced-motion: reduce) {

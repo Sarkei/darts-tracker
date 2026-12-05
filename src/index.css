@@ -332,10 +332,13 @@ body {
 .chip {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.3rem;
   border-radius: var(--radius-pill);
   border: 1px solid var(--line);
-  padding: 0.3rem 0.7rem;
+  /* 40px statt 30px: Filter-Chips werden am Handy angetippt, nicht angeklickt. */
+  min-height: var(--ziel-hoehe, 40px);
+  padding: 0.3rem 0.85rem;
   font-size: 0.78rem;
   font-weight: 600;
   color: var(--muted);

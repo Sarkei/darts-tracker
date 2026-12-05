@@ -3,6 +3,7 @@ import { Trash2, UserPlus } from 'lucide-react';
 import { api } from '../lib/api';
 import type { Player } from '../lib/types';
 import { Avatar } from '../components/Avatar';
+import { LeerZustand } from '../design/LeerZustand';
 
 export function PlayersPage() {
   const [players, setPlayers] = useState<Player[]>([]);
@@ -69,6 +70,15 @@ export function PlayersPage() {
         </div>
         {error && <p className="text-sm text-[var(--danger)]">{error}</p>}
       </div>
+
+      {players.length === 0 && (
+        <LeerZustand
+          motiv="darts"
+          titel="Wer spielt mit?"
+          text="Ein Profil pro Person — Gäste brauchen kein Konto. Ohne Profil lässt sich kein Match starten."
+          schritte={['Namen eintragen', 'Profil anlegen', 'Match starten']}
+        />
+      )}
 
       <div className="space-y-2">
         {players.map((p) => (

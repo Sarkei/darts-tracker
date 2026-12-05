@@ -112,6 +112,9 @@ const knopfPrimaer: React.CSSProperties = {
   alignItems: 'center',
   gap: 6,
   borderRadius: 8,
+  /* minHeight statt fester Höhe: 9px Polster ergaben 37px und lagen unter dem
+     Mindestmaß für Tippziele. Der Knopf muss auch bei kurzem Text 40px hoch sein. */
+  minHeight: 'var(--ziel-hoehe, 40px)',
   padding: '9px 14px',
   fontSize: 11.5,
   fontWeight: 600,
@@ -126,6 +129,8 @@ const knopfLeise: React.CSSProperties = {
   alignItems: 'center',
   gap: 6,
   borderRadius: 8,
+  /* Mindesthöhe aus dem Kit: 9px Polster ergaben 37px, zu klein zum Tippen. */
+  minHeight: 'var(--ziel-hoehe, 40px)',
   padding: '9px 14px',
   fontSize: 11.5,
   fontWeight: 600,

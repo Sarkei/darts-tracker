@@ -3,6 +3,7 @@ import { Crown, TrendingUp } from 'lucide-react';
 import { api } from '../lib/api';
 import type { RankingEntry } from '../lib/types';
 import { Avatar } from '../components/Avatar';
+import { LeerZustand } from '../design/LeerZustand';
 
 export function RankingPage() {
   const [ranking, setRanking] = useState<RankingEntry[]>([]);
@@ -46,9 +47,12 @@ export function RankingPage() {
           </div>
         ))}
         {ranking.length === 0 && (
-          <div className="card p-6 text-center text-sm text-[var(--color-muted)]">
-            Noch keine abgeschlossenen Matches — die Rangliste füllt sich nach dem ersten Sieg.
-          </div>
+          <LeerZustand
+            motiv="darts"
+            titel="Die Rangliste wartet auf den ersten Sieg"
+            text="Elo startet bei 1000 für jeden. Nach jedem beendeten Match verschiebt sich das Rating — Siege gegen starke Gegner zählen mehr."
+            schritte={['Spieler anlegen', 'Match bis zum Ende spielen', 'Platz in der Rangliste sehen']}
+          />
         )}
       </div>
     </div>

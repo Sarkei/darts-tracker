@@ -1,7 +1,7 @@
 {
-  "name": "Darts-Tracker",
+  "name": "Darts",
   "short_name": "Darts",
-  "description": "Darts-Tracker — eigene App.",
+  "description": "Darts — eigene App.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0e1211",
@@ -31,5 +31,6 @@
       "sizes": "180x180",
       "type": "image/png"
     }
-  ]
+  ],
+  "_hinweis": "Akzent dieser App: #d27a81 — steht in kit/paletten.json"
 }
