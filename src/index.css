@@ -474,8 +474,8 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 36px;
-  padding: 0 14px;
+  height: 44px;
+  padding: 0 16px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--accent);
   background: var(--accent);
@@ -485,6 +485,7 @@ body {
   font-weight: 500;
   cursor: pointer;
   transition: background 120ms ease, border-color 120ms ease;
+  min-height: 44px;
 }
 .app-cta:hover {
   background: var(--accent-hover);
@@ -1514,7 +1515,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  min-height: 32px;
+  min-height: 40px;
   border: 0;
   background: none;
   font-size: 12.5px;
