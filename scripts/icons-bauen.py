@@ -14,6 +14,9 @@ dunkel, das Motiv in `--on-accent` (Tinte), die Fläche im Ring in
 `--accent-ink`.
 
 Das Skript ist idempotent: zweimal laufen erzeugt dieselben Bytes.
+
+Nach einem neuen Symbol den Stempel in `index.html` hochziehen (`?v=…` an Favicon, Apple-Touch und Manifest), sonst liefert der
+Browser-Cache bis zu 30 Tage das alte Bild aus.
 """
 from __future__ import annotations
 
