@@ -9,10 +9,41 @@
     "tokenSchluessel": "darts.token"
   },
   "faelle": [
-    { "name": "start-mobil-dunkel", "pfad": "/#/", "mobil": true, "schema": "dark" },
-    { "name": "start-desktop-hell", "pfad": "/#/", "mobil": false, "schema": "light" },
-    { "name": "statistik-desktop-dunkel", "pfad": "/#/stats", "mobil": false, "schema": "dark" },
-    { "name": "historie-mobil-hell", "pfad": "/#/history", "mobil": true, "schema": "light" },
-    { "name": "neues-match-mobil-dunkel", "pfad": "/#/new", "mobil": true, "schema": "dark" }
+    {
+      "name": "start-mobil-dunkel",
+      "pfad": "/#/",
+      "mobil": true,
+      "schema": "dark"
+    },
+    {
+      "name": "start-desktop-hell",
+      "pfad": "/#/",
+      "mobil": false,
+      "schema": "light"
+    },
+    {
+      "name": "statistik-desktop-dunkel",
+      "pfad": "/#/stats",
+      "mobil": false,
+      "schema": "dark"
+    },
+    {
+      "name": "historie-mobil-hell",
+      "pfad": "/#/history",
+      "mobil": true,
+      "schema": "light"
+    },
+    {
+      "name": "neues-match-mobil-dunkel",
+      "pfad": "/#/new",
+      "mobil": true,
+      "schema": "dark"
+    },
+    {
+      "name": "start-mobil-hell",
+      "pfad": "/#/",
+      "mobil": true,
+      "schema": "light"
+    }
   ]
 }
