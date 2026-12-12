@@ -1,8 +1,25 @@
 # Darts Tracker
 
-Selbst gehostete Darts-App: Match-Tracking, Checkout-Vorschläge, Wurfhistorie, Statistik und
-Rangliste. Läuft als Docker-Stack (Postgres + Node) auf der NAS, die Oberfläche ist eine
-React-PWA und funktioniert auf Handy wie Desktop.
+**Die Anzeigetafel fürs Wohnzimmer.** Live-Scoring nach offiziellen Regeln, Checkout-Vorschläge,
+Wurfhistorie, Elo-Rangliste — und ein Kamera-Modus, der das Handy als Board-Sensor benutzt.
+Selbst gehostet, läuft auf dem eigenen NAS, Handy und Tablet teilen sich ein Match.
+
+![Startseite](docs/bilder/start-mobil-dunkel.png)
+
+## Was es löst
+
+Ein Papierbogen kann keinen Average ausrechnen, keine Doppelquote führen und keinen Checkout-Weg
+vorschlagen. Der Darts Tracker speichert jeden Wurf als Ereignis und rechnet den Spielstand daraus
+neu — deshalb sind Korrekturen und Undo exakt, und drei Geräte (Tastatur, Kamera, Zuschauer-Handy)
+sehen immer denselben Stand.
+
+## Funktionen
+
+| | |
+| --- | --- |
+| ![Statistik](docs/bilder/statistik-desktop-dunkel.png) | **Statistik** — Treffer-Heatmap auf der Scheibe, Average, First-9, Doppel- und Checkoutquote, 180er, Busts. Filterbar nach Spieler und Zeitraum. |
+| ![Neues Match](docs/bilder/neues-match-mobil-dunkel.png) | **Match anlegen** — 2 bis 8 Spieler, 301/401/501 oder frei, Double-In/Double-Out, Best of Legs oder Sätze. |
+| ![Historie](docs/bilder/historie-mobil-hell.png) | **Historie** — jedes Match, jeder Zug mit seinen Darts (`T20 S5 D16`), löschbar samt Statistik. |
 
 ## Was drin ist
 
@@ -55,6 +72,26 @@ cp .env.example .env
 docker compose up -d --build
 curl -fsS http://127.0.0.1:22227/api/health
 ```
+
+`GET /api/version` sagt, welche Fassung läuft (Version + Commit) — ohne diese Antwort bleibt
+„ist der Deploy angekommen?" eine Vermutung.
+
+### Deploy auf den eigenen Server
+
+Die Produktion liegt getrennt vom Git-Checkout (`/volume1/docker/compose_files/darts-tracker`
+mit der echten `.env`). Genau deshalb baut `scripts/deploy.sh` aus dem Repo und startet nur im
+Compose-Verzeichnis — wer dort baut, baut die alte Kopie. Bis 12.12.2026 lief die Produktion
+aus diesem Grund auf einem Stand von Mitte November.
+
+```bash
+./scripts/deploy.sh        # baut, sichert den Vorstand als rollback-<datum>-<sha>, prüft /api/version
+```
+
+### Bilder neu erzeugen
+
+`scripts/shot-config.json` beschreibt Ansichten und Themes; das Skript dafür liegt im
+Agenten-Stack (`tools/shots.cjs`) und braucht Playwright. Die Bilder in `docs/bilder/` sind
+damit reproduzierbar.
 
 Port `22227` nach außen (lokal), öffentlich über den Cloudflare-Tunnel als
 `https://darts.nas-timgreen.com`. Das Netz `cloudflare-tunnel-net` muss existieren.

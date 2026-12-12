@@ -1,4 +1,4 @@
-# Stand Darts Tracker — 03.12.2026
+# Stand Darts Tracker — 12.12.2026
 
 ## Läuft
 
@@ -11,6 +11,11 @@
 
 ## Zuletzt geändert
 
+- 12.12.2026 — 1.0.0 tatsächlich ausgeliefert: Produktion lief seit 19.11. auf einem alten
+  Image; `scripts/deploy.sh` baut jetzt aus dem Repo, `GET /api/version` nennt Version und
+  Commit. README mit Bildern aus der laufenden App.
+- 05.12.2026 — Gestaltung: Leerzustände mit Bildsprache, Onboarding, Mikro-Interaktionen,
+  Tippziele auf mindestens 40 px.
 - 03.12.2026 — Kontrastkorrektur und Doku auf den neuen Standard umgestellt
 
 ## Bekannte Fehler
