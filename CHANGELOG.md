@@ -6,6 +6,15 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 
 ## [Unreleased]
 
+## [1.0.1] — 12.12.2026
+
+### Geändert
+- Neues App-Symbol: Zielscheibe mit steckendem Dart, gezeichnet aus einer Quelle
+  (`scripts/icons-bauen.py`) für Favicon, PWA und Apple.
+- Echte `maskable`-Symbole statt der quadratischen `any`-Datei; Manifest-Farben sind
+  jetzt der App-Hintergrund (`#131015`).
+
+
 ### Geändert
 - Dokumentation auf den gemeinsamen Standard umgestellt (STAND.md, CHANGELOG.md,
   CONTRIBUTING.md).

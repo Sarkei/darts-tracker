@@ -1,4 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <rect x="16" y="16" width="480" height="480" rx="112" fill="#d27a81" stroke="#97575c" stroke-width="6"/>
-  <g><circle cx="256" cy="256" r="136" fill="none" stroke="#ffffff" stroke-width="26"/><circle cx="256" cy="256" r="40" fill="#ffffff"/><polygon points="300,212 430,82 430,150 340,240" fill="#ffffff"/></g>
+  <defs>
+    <linearGradient id="grund" x1="0" y1="0" x2="0.55" y2="1">
+      <stop offset="0" stop-color="#dd8b93"/>
+      <stop offset="1" stop-color="#a2535c"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="88" fill="url(#grund)"/>
+  <rect x="4" y="4" width="504" height="504" rx="84" fill="none" stroke="#ffffff" stroke-opacity="0.2" stroke-width="2"/>
+  <g transform="translate(61.4 61.4) scale(0.8)">
+    <circle cx="224" cy="270" r="146" fill="#170a0c"/>
+    <circle cx="224" cy="270" r="118" fill="#f0cdd0"/>
+    <circle cx="224" cy="270" r="88" fill="none" stroke="#170a0c" stroke-width="22"/>
+    <circle cx="224" cy="270" r="44" fill="#170a0c"/>
+    <circle cx="224" cy="270" r="17" fill="#f0cdd0"/>
+    <path d="M224 270L296 198" stroke="#170a0c" stroke-width="20" stroke-linecap="round"/>
+    <path d="M296 198L372 122" stroke="#170a0c" stroke-width="26" stroke-linecap="round"/>
+    <polygon points="368,126 430,84 418,152 384,172" fill="#f0cdd0"/>
+  </g>
 </svg>
