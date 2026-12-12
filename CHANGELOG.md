@@ -6,6 +6,12 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 
 ## [Unreleased]
 
+## [1.0.3] — 13.12.2026
+
+### Behoben
+- Die Version im APK stand auf 1.0.0, weil die CI den Versionsnamen im Kommentar der
+  Gradle-Datei ersetzte statt in der Zuweisung. Behoben und mit Prüfung abgesichert.
+
 ## [1.0.2] — 13.12.2026
 
 ### Behoben
