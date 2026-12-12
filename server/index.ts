@@ -77,7 +77,22 @@ app.use('/api/tournaments', requireAuth, tournamentsRouter);
 app.use('/api/ai', requireAuth, aiRouter);
 
 const dist = path.resolve(process.cwd(), 'dist');
-app.use(express.static(dist, { index: false, maxAge: '1h' }));
+app.use(
+  express.static(dist, {
+    index: false,
+    /* Gehashte Bundles ein Jahr, Schrift und Symbole 30 Tage, Rest prüfen. */
+    setHeaders: (res, datei) => {
+      if (/(^|[\\/])assets[\\/]/.test(datei)) {
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      } else if (/(^|[\/])(fonts|icons)[\/]/.test(datei) || /\.(png|webp|svg|ico)$/i.test(datei)) {
+        /* Schrift und Symbole: kein Hash, aber praktisch unveraendert. */
+        res.setHeader('Cache-Control', 'public, max-age=2592000');
+      } else {
+        res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+      }
+    },
+  }),
+);
 
 /*
  * Domain-Verifikation fuer die Android-App (TWA).

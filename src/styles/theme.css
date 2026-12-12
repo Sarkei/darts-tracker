@@ -1,5 +1,16 @@
 /* === FARBEN AUS DEM KIT (knowledge/design-system/kit) === */
 @import '../design/farben.css';
+
+/* Inter lokal statt über fonts.googleapis.com: ein 82-KB-Variablenschnitt
+   (Latein + lateinische Ergänzung) deckt alle Schnitte 100–900 ab, spart vier
+   Einzeldateien und den fremden Host. */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/InterVariable.woff2?v=2') format('woff2');
+}
 /* Farben kommen aus knowledge/design-system/kit/paletten.json.
    Das Gerüst (geruest.css) bleibt draußen — diese App hat eigene Komponenten. */
 /* Zusatz-Tokens dieser App. Die Farben kommen aus design/farben.css
