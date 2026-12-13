@@ -38,10 +38,10 @@ type ThemeName = 'light' | 'dark';
 
 const NAV = [
   { id: '/', label: 'Start', icon: Home },
-  { id: '/history', label: 'Historie', icon: History },
-  { id: '/stats', label: 'Statistik', icon: BarChart3 },
   { id: '/training', label: 'Training', icon: Target },
   { id: '/tournament', label: 'Turnier', icon: Trophy },
+  { id: '/stats', label: 'Statistik', icon: BarChart3 },
+  { id: '/history', label: 'Historie', kurz: 'Verlauf', icon: History },
   { id: '/ranking', label: 'Rangliste', icon: Trophy },
   { id: '/players', label: 'Spieler', icon: Users },
 ];
@@ -146,7 +146,12 @@ export default function App() {
       name="Darts Tracker"
       subtitle={sectionLabel}
       mark={<Target className="h-[22px] w-[22px]" strokeWidth={2.2} />}
-      items={NAV.map(({ id, label }) => ({ id, label }))}
+      items={NAV.map(({ id, label, kurz, icon: Icon }) => ({
+        id,
+        label,
+        kurz,
+        icon: <Icon className="h-5 w-5" />,
+      }))}
       active={activeNav}
       onNavigate={navigate}
       theme={theme}

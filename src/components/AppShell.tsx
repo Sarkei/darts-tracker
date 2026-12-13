@@ -9,7 +9,7 @@ import { useState, type ReactNode } from 'react';
  * damit jede App ihre eigene Persistenz behalten kann.
  */
 
-export type NavItem = { id: string; label: string };
+export type NavItem = { id: string; label: string; kurz?: string; icon?: ReactNode };
 
 export function AppShell({
   name,
@@ -38,7 +38,11 @@ export function AppShell({
   footer?: ReactNode;
   children: ReactNode;
 }) {
-  const [open, setOpen] = useState(false);
+  const [mehrOffen, setMehrOffen] = useState(false);
+
+  // Höchstens fünf Ziele in der unteren Leiste; der Rest liegt hinter „Mehr".
+  const direkt = items.length > 5 ? items.slice(0, 4) : items;
+  const weitere = items.length > 5 ? items.slice(4) : [];
 
   return (
     <div className="app">
@@ -75,44 +79,87 @@ export function AppShell({
                 {theme === 'dark' ? '☀' : '☾'}
               </button>
             ) : null}
-            <button
-              className="app-iconbtn app-mobile-toggle"
-              onClick={() => setOpen((v) => !v)}
-              aria-label="Menü"
-            >
-              {open ? '✕' : '☰'}
-            </button>
           </div>
         </div>
+      </header>
 
-        {open ? (
-          <nav className="app-mobile-nav">
-            {items.map((item) => (
+      <main className="app-inhalt">{children}</main>
+
+      <nav className="app-tabbar" aria-label="Hauptnavigation">
+        <div className="app-tabbar__row">
+          {direkt.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={`app-tabbar__item${item.id === active ? ' is-active' : ''}`}
+              onClick={() => {
+                setMehrOffen(false);
+                onNavigate(item.id);
+              }}
+              aria-current={item.id === active ? 'page' : undefined}
+            >
+              <span className="app-tabbar__icon">{item.icon}</span>
+              <span className="app-tabbar__text">{item.kurz ?? item.label}</span>
+            </button>
+          ))}
+
+          {weitere.length > 0 && (
+            <button
+              type="button"
+              className={`app-tabbar__item${weitere.some((i) => i.id === active) ? ' is-active' : ''}`}
+              onClick={() => setMehrOffen((offen) => !offen)}
+              aria-expanded={mehrOffen}
+              aria-haspopup="menu"
+            >
+              <span className="app-tabbar__icon">
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="5" cy="12" r="1" />
+                  <circle cx="12" cy="12" r="1" />
+                  <circle cx="19" cy="12" r="1" />
+                </svg>
+              </span>
+              <span className="app-tabbar__text">Mehr</span>
+            </button>
+          )}
+        </div>
+
+        {mehrOffen && (weitere.length > 0 || mobileExtra) && (
+          <div className="app-tabbar__mehr" role="menu">
+            {weitere.map((item) => (
               <button
                 key={item.id}
+                type="button"
+                role="menuitem"
                 className={item.id === active ? 'is-active' : undefined}
                 onClick={() => {
+                  setMehrOffen(false);
                   onNavigate(item.id);
-                  setOpen(false);
                 }}
               >
-                {item.label}
+                {item.icon}
+                <span>{item.label}</span>
               </button>
             ))}
             {mobileExtra ? (
               <>
-                <div className="app-mobile-nav__sep" />
-                {/* Klick auf einen Zusatzeintrag schließt das Menü */}
-                <div className="app-mobile-nav__extra" onClick={() => setOpen(false)}>
+                <div className="app-tabbar__trenner" />
+                <div className="app-tabbar__extra" onClick={() => setMehrOffen(false)}>
                   {mobileExtra}
                 </div>
               </>
             ) : null}
-          </nav>
-        ) : null}
-      </header>
-
-      <main>{children}</main>
+          </div>
+        )}
+      </nav>
     </div>
   );
 }
