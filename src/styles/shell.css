@@ -1318,6 +1318,9 @@ button:not([data-ohne-druck]):active:not(:disabled) {
   .app-inhalt {
     padding-bottom: calc(var(--tabbar-hoehe, 58px) + env(safe-area-inset-bottom, 0px) + 20px);
   }
+  .app-footer {
+    margin-bottom: calc(var(--tabbar-hoehe, 58px) + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 /* Zusatzzeilen (Einstellungen, Neues Match, Abmelden) im „Mehr"-Panel */
