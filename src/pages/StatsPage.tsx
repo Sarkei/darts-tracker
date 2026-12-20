@@ -153,12 +153,12 @@ export function StatsPage() {
 
       <div className="flex flex-wrap items-center gap-2">
         <div>
-          <label className="label !mb-1">von</label>
-          <input className="input !w-auto" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+          <label className="label !mb-1" htmlFor="stats-von">von</label>
+          <input id="stats-von" className="input !w-auto" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
         </div>
         <div>
-          <label className="label !mb-1">bis</label>
-          <input className="input !w-auto" type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+          <label className="label !mb-1" htmlFor="stats-bis">bis</label>
+          <input id="stats-bis" className="input !w-auto" type="date" value={to} onChange={(e) => setTo(e.target.value)} />
         </div>
         {(from || to) && (
           <button

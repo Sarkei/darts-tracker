@@ -6,6 +6,29 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 
 ## [Unreleased]
 
+## [1.1.0] — 20.12.2026
+
+### Hinzugefügt
+- **Route-Code-Splitting:** Beim ersten Aufruf laden nur Shell, Anmeldung und Startseite;
+  jede weitere Seite (elf an der Zahl, einschließlich der Kamera-Seite mit der
+  Vision-Bibliothek) kommt als eigener Chunk. Das initiale JavaScript sinkt damit um
+  rund ein Viertel (etwa 370 kB auf 281 kB, gzip 86 kB), nachgeladene Seiten zeigen den
+  einheitlichen Ladezustand im Marken-Stil.
+
+### Behoben (Barrierefreiheit, per axe-Audit gegen die Live-App geprüft)
+- Kennzahlen-Schaltflächen der Startseite: dt/dd liegen jetzt in einer HTML5-Gruppe
+  innerhalb der Definitionsliste und sind per Tastatur (Enter, Leertaste) bedienbar.
+- Spieler-Seite: Icon-Schaltflächen tragen zugängliche Namen (Hinzufügen, Entfernen).
+- Statistik: Datumsfelder sind mit ihren Beschriftungen verknüpft, die Profilwahl
+  trägt einen zugänglichen Namen.
+- Anmeldeseite: Hauptbereich ist eine main-Landmarke.
+
+### Behoben (Infrastruktur)
+- deploy.sh baut standardmäßig aus dem Repo (Skriptlage) statt aus der Compose-Kopie —
+  die Kopie konnte seit dem 12.12. wieder auseinanderlaufen.
+- vision-selftest überspringt sauber, wenn die Kamera-Fixtures der alten
+  Arbeitsumgebung fehlen, statt abzustürzen.
+
 ## [1.0.5] — 13.12.2026
 
 ### Geändert

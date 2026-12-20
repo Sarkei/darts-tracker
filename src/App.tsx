@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import {
   BarChart3,
   History,
@@ -15,19 +15,26 @@ import { useAuth } from './lib/auth';
 import { prefetchBereiche } from './lib/api';
 import { AuthPage } from './pages/AuthPage';
 import { HomePage } from './pages/HomePage';
-import { NewMatchPage } from './pages/NewMatchPage';
-import { MatchPage } from './pages/MatchPage';
-import { CameraPage } from './pages/CameraPage';
-import { HistoryPage } from './pages/HistoryPage';
-import { StatsPage } from './pages/StatsPage';
-import { RankingPage } from './pages/RankingPage';
-import { PlayersPage } from './pages/PlayersPage';
-import { SettingsPage } from './pages/SettingsPage';
 import { ResetPage } from './pages/ResetPage';
 import { WatchPage } from './pages/WatchPage';
-import { RemotePage } from './pages/RemotePage';
-import { TrainingPage } from './pages/TrainingPage';
-import { TournamentPage } from './pages/TournamentPage';
+
+/*
+ * Route-Code-Splitting (Kit 2.0, 20.12.2026): Der erste Farbdarstellung laedt
+ * nur Shell, Anmeldung und Startseite. Jede weitere Seite, einschliesslich der
+ * schweren Vision-Bibliothek der Kamera-Seite, kommt als eigener Chunk und
+ * wird beim ersten Wechsel geholt. Der Ladezustand bleibt im Marken-Stil.
+ */
+const NewMatchPage = lazy(() => import('./pages/NewMatchPage').then((m) => ({ default: m.NewMatchPage })));
+const MatchPage = lazy(() => import('./pages/MatchPage').then((m) => ({ default: m.MatchPage })));
+const CameraPage = lazy(() => import('./pages/CameraPage').then((m) => ({ default: m.CameraPage })));
+const RemotePage = lazy(() => import('./pages/RemotePage').then((m) => ({ default: m.RemotePage })));
+const HistoryPage = lazy(() => import('./pages/HistoryPage').then((m) => ({ default: m.HistoryPage })));
+const StatsPage = lazy(() => import('./pages/StatsPage').then((m) => ({ default: m.StatsPage })));
+const RankingPage = lazy(() => import('./pages/RankingPage').then((m) => ({ default: m.RankingPage })));
+const PlayersPage = lazy(() => import('./pages/PlayersPage').then((m) => ({ default: m.PlayersPage })));
+const SettingsPage = lazy(() => import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage })));
+const TrainingPage = lazy(() => import('./pages/TrainingPage').then((m) => ({ default: m.TrainingPage })));
+const TournamentPage = lazy(() => import('./pages/TournamentPage').then((m) => ({ default: m.TournamentPage })));
 
 function currentRoute() {
   const hash = window.location.hash.replace(/^#/, '') || '/';
@@ -58,12 +65,21 @@ const SECTIONS: Record<string, string> = {
   '/new': 'Neues Match',
 };
 
+/** Einheitlicher Ladezustand fuer nachgeladene Seiten, im Marken-Stil. */
+function SeitenLaedt() {
+  return (
+    <div className="app-container app-page flex min-h-[50vh] items-center justify-center gap-2 text-[var(--muted)]">
+      <Target className="h-5 w-5 animate-pulse text-[var(--accent)]" /> lade …
+    </div>
+  );
+}
+
 export default function App() {
   const { user, loading, logout } = useAuth();
   const [route, setRoute] = useState(currentRoute());
   /*
-   * Standard ist dunkel — das passt zum Rest der Apps und ist im Dartskeller
-   * angenehmer. Hell bleibt über den Umschalter erreichbar.
+   * Standard ist dunkel, das passt zum Rest der Apps und ist im Dartskeller
+   * angenehmer. Hell bleibt ueber den Umschalter erreichbar.
    */
   const [theme, setTheme] = useState<ThemeName>(() =>
     document.documentElement.dataset.theme === 'light' ? 'light' : 'dark',
@@ -93,7 +109,11 @@ export default function App() {
     window.location.hash = to;
   };
 
-  // Öffentliche Wege ohne Anmeldung
+  const zuMatch = (id: number) => {
+    window.location.hash = '/match/' + id;
+  };
+
+  // Oeffentliche Wege ohne Anmeldung
   if (route.startsWith('/watch/')) {
     return <WatchPage code={route.split('/')[2] ?? ''} />;
   }
@@ -123,22 +143,22 @@ export default function App() {
   const sectionLabel = inMatchArea ? 'Match' : SECTIONS[route] ?? 'Übersicht';
 
   const page = (
-    <>
+    <Suspense fallback={<SeitenLaedt />}>
       {route === '/' && <HomePage onNavigate={navigate} />}
-      {route === '/new' && <NewMatchPage onCreated={(id) => navigate(`/match/${id}`)} />}
+      {route === '/new' && <NewMatchPage onCreated={zuMatch} />}
       {isMatch && <MatchPage matchId={Number(matchDetail![1])} onNavigate={navigate} />}
       {cameraDetail && <CameraPage matchId={Number(cameraDetail[1])} onNavigate={navigate} />}
       {remoteDetail && <RemotePage matchId={Number(remoteDetail[1])} onNavigate={navigate} />}
       {route === '/history' && (
-        <HistoryPage onOpen={(id) => navigate(`/match/${id}`)} onNeu={() => navigate('/new')} />
+        <HistoryPage onOpen={zuMatch} onNeu={() => navigate('/new')} />
       )}
       {route === '/stats' && <StatsPage />}
       {route === '/training' && <TrainingPage />}
-      {route === '/tournament' && <TournamentPage onOpenMatch={(id) => navigate(`/match/${id}`)} />}
+      {route === '/tournament' && <TournamentPage onOpenMatch={zuMatch} />}
       {route === '/ranking' && <RankingPage />}
       {route === '/players' && <PlayersPage />}
       {route === '/settings' && <SettingsPage />}
-    </>
+    </Suspense>
   );
 
   return (

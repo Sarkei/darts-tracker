@@ -215,13 +215,30 @@ export function StatButton(props: {
 }) {
   const { value, label, onClick } = props;
   return (
-    <button type="button" onClick={onClick} className="stat group cursor-pointer text-left" title="Details ansehen">
+    /*
+     * Barrierefreiheit (20.12.2026): dt/dd muessen in einer div-Gruppe innerhalb
+     * der dl liegen (HTML5), deshalb div mit role="button" statt button-Element.
+     * Tastatur: Enter und Leertaste loesen die Details aus.
+     */
+    <div
+      role="button"
+      tabIndex={0}
+      onClick={onClick}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onClick();
+        }
+      }}
+      className="stat group cursor-pointer text-left"
+      title="Details ansehen"
+    >
       <dt className="stat__value flex items-center gap-1.5">
         {value}
         <TrendingUp className="h-3 w-3 opacity-0 transition group-hover:opacity-60" aria-hidden />
       </dt>
       <dd className="stat__label">{label}</dd>
-    </button>
+    </div>
   );
 }
 

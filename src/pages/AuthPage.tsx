@@ -86,7 +86,7 @@ export function AuthPage() {
   const knopfText = mode === 'login' ? 'Anmelden' : 'Konto erstellen';
 
   return (
-    <div className="auth-seite">
+    <main className="auth-seite">
       <div className="auth-rahmen">
         {/* ---------------------------------------------------- Marken-Panel */}
         <aside className="auth-marke" aria-label="Über Darts Tracker">
@@ -384,6 +384,6 @@ export function AuthPage() {
           </p>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

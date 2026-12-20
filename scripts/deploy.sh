@@ -12,7 +12,7 @@
 set -euo pipefail
 
 COMPOSE_DIR="${COMPOSE_DIR:-/volume1/docker/compose_files/darts-tracker}"
-SOURCE_DIR="${SOURCE_DIR:-/volume1/docker/compose_files/darts-tracker}"
+SOURCE_DIR="${SOURCE_DIR:-$(cd "$(dirname "$0")/.." && pwd)}"
 IMAGE="${IMAGE:-darts-tracker:latest}"
 HEALTH_URL="${HEALTH_URL:-https://darts.nas-timgreen.com/api/version}"
 

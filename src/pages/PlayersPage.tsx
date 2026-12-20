@@ -64,8 +64,8 @@ export function PlayersPage() {
             placeholder="Name des Spielers"
             onKeyDown={(e) => e.key === 'Enter' && add()}
           />
-          <button className="btn btn-primary" onClick={add}>
-            <UserPlus className="h-4 w-4" />
+          <button className="btn btn-primary" onClick={add} aria-label="Spieler hinzufügen">
+            <UserPlus className="h-4 w-4" aria-hidden />
           </button>
         </div>
         {error && <p className="text-sm text-[var(--danger)]">{error}</p>}
@@ -91,7 +91,11 @@ export function PlayersPage() {
                 {p.is_guest ? 'Gast' : 'Konto'} · {p.matches ?? 0} Matches
               </p>
             </div>
-            <button className="btn btn-danger !px-3 !py-2" onClick={() => remove(p.id)}>
+            <button
+              className="btn btn-danger !px-3 !py-2"
+              onClick={() => remove(p.id)}
+              aria-label={p.name + ' entfernen'}
+            >
               <Trash2 className="h-4 w-4" />
             </button>
           </div>
