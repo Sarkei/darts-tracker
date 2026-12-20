@@ -1,4 +1,4 @@
-# Stand Darts Tracker — 12.12.2026
+# Stand Darts Tracker — 20.12.2026
 
 ## Läuft
 
@@ -11,6 +11,10 @@
 
 ## Zuletzt geändert
 
+- 20.12.2026 — 1.1.0 ausgeliefert: Route-Code-Splitting (initiales JavaScript von rund
+  370 kB auf 281 kB, gzip 86 kB), Barrierefreiheits-Überarbeitung nach axe-Audit gegen
+  die Live-App (Start, Statistik, Verlauf, Spieler, Anmeldung: null Verstöße),
+  deploy.sh baut aus dem Repo statt aus der Compose-Kopie.
 - 12.12.2026 — 1.0.0 tatsächlich ausgeliefert: Produktion lief seit 19.11. auf einem alten
   Image; `scripts/deploy.sh` baut jetzt aus dem Repo, `GET /api/version` nennt Version und
   Commit. README mit Bildern aus der laufenden App.

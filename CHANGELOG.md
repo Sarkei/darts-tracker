@@ -16,8 +16,9 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
   einheitlichen Ladezustand im Marken-Stil.
 
 ### Behoben (Barrierefreiheit, per axe-Audit gegen die Live-App geprüft)
-- Kennzahlen-Schaltflächen der Startseite: dt/dd liegen jetzt in einer HTML5-Gruppe
-  innerhalb der Definitionsliste und sind per Tastatur (Enter, Leertaste) bedienbar.
+- Kennzahlen-Schaltflächen der Startseite: reine div-Struktur statt dl/dt/dd, weil
+  axe dt/dd nur als direkte Listen-Kinder akzeptiert; die Karten sind per Tastatur
+  (Enter, Leertaste) bedienbar. Alle sechs Audit-Fälle laufen jetzt mit null Verstößen.
 - Spieler-Seite: Icon-Schaltflächen tragen zugängliche Namen (Hinzufügen, Entfernen).
 - Statistik: Datumsfelder sind mit ihren Beschriftungen verknüpft, die Profilwahl
   trägt einen zugänglichen Namen.
