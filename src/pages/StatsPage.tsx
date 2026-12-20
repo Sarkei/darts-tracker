@@ -138,6 +138,7 @@ export function StatsPage() {
         <div className="flex items-center gap-2">
           <select
             className="input !w-auto"
+            aria-label="Spieler"
             value={playerId ?? ''}
             onChange={(e) => setPlayerId(e.target.value ? Number(e.target.value) : null)}
           >

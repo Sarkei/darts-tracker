@@ -216,9 +216,10 @@ export function StatButton(props: {
   const { value, label, onClick } = props;
   return (
     /*
-     * Barrierefreiheit (20.12.2026): dt/dd muessen in einer div-Gruppe innerhalb
-     * der dl liegen (HTML5), deshalb div mit role="button" statt button-Element.
-     * Tastatur: Enter und Leertaste loesen die Details aus.
+     * Barrierefreiheit (20.12.2026): Reine div-Struktur statt dl/dt/dd, weil
+     * axe dt/dd nur als direkte dl-Kinder akzeptiert, die interaktive Karte
+     * aber ein klickbares Wrapper-Element braucht. role="button" plus
+     * Tastatur (Enter/Leertaste) bleibt erhalten.
      */
     <div
       role="button"
@@ -233,11 +234,11 @@ export function StatButton(props: {
       className="stat group cursor-pointer text-left"
       title="Details ansehen"
     >
-      <dt className="stat__value flex items-center gap-1.5">
+      <div className="stat__value flex items-center gap-1.5">
         {value}
         <TrendingUp className="h-3 w-3 opacity-0 transition group-hover:opacity-60" aria-hidden />
-      </dt>
-      <dd className="stat__label">{label}</dd>
+      </div>
+      <div className="stat__label">{label}</div>
     </div>
   );
 }

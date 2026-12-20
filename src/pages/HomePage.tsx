@@ -237,11 +237,11 @@ export function HomePage({ onNavigate }: { onNavigate: (to: string) => void }) {
 
       {/* 3. Stand auf einen Blick, mit Trend statt nackter Zahlen */}
       <section className="app-container start-stand">
-        <dl className="stat-row" style={{ ['--stats' as string]: 4 }}>
+        <div className="stat-row" style={{ ['--stats' as string]: 4 }}>
           {values.map((v) => (
             <StatButton key={v.label} value={v.value} label={v.label} onClick={() => setDetail(v.detail)} />
           ))}
-        </dl>
+        </div>
 
         {verlauf.length >= 2 && (
           <article className="karte">
