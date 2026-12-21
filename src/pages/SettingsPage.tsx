@@ -16,7 +16,7 @@ export function SettingsPage() {
   const [pwMessage, setPwMessage] = useState<string | null>(null);
   const [ai, setAi] = useState<{ enabled: boolean; provider: string; model: string } | null>(null);
   const [theme, setTheme] = useState<'light' | 'dark'>(() =>
-    document.documentElement.dataset.theme === 'light' ? 'light' : 'dark',
+    document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light',
   );
 
   const applyTheme = (next: 'light' | 'dark') => {
@@ -78,6 +78,7 @@ export function SettingsPage() {
           {saved ? 'gespeichert ✓' : 'Speichern'}
         </button>
       </section>
+
 
       <section className="card space-y-3 p-4">
         <p className="label">Passwort ändern</p>

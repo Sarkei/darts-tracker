@@ -4,6 +4,13 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach
 [SemVer](https://semver.org/lang/de/).
 
+## [1.2.0] — 21.12.2026
+
+### Geändert
+- **Hell ist der Startzustand**, dunkel bleibt über die Einstellungen wählbar und dauerhaft
+  gespeichert (Design-Regel von Tim, einheitlich über alle Apps; vorher dunkel als Standard).
+  theme-color und iOS-Statusleisten-Stil folgen dem neuen Standard, ohne Aufblitzen beim Laden.
+
 ## [Unreleased]
 
 ## [1.1.0] — 20.12.2026

@@ -9,7 +9,7 @@ import { starteSichtbareHoehe } from './lib/vvHeight';
 
 /** Demo-Zugang: auf demo-*-Domains und mit ?demo=1 wird das Demo-Konto automatisch angemeldet. */
 async function start() {
-  // Designsystem: Start ist dunkel, eine gespeicherte Wahl (hell/dunkel) gewinnt.
+  // Designsystem: Start ist hell, eine gespeicherte Wahl (hell/dunkel) gewinnt.
   const savedTheme = localStorage.getItem('darts-theme');
   if (savedTheme === 'light' || savedTheme === 'dark') {
     document.documentElement.dataset.theme = savedTheme;
